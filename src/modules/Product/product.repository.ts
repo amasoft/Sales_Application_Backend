@@ -24,7 +24,15 @@ export class ProductRepository {
     return product
   }
   async getAllProducts() {
-    const products = await prisma.product.findMany({})
+    const products = await prisma.product.findMany({
+
+
+      include: {
+        category: {
+          select: { name: true }
+        }
+      }
+    })
     return products
   }
   async updateProduct(productCodeNo:string,data:any){
@@ -32,3 +40,5 @@ export class ProductRepository {
     return  product
   }
 }
+
+

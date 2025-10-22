@@ -66,6 +66,9 @@ export const checkProductExist = async (req: Request, res: Response, next: NextF
         message: "Product  Does Not Exist",
       });
     }
+
+      (req as any).productQTY = productExist.quantity;
+
     next();
   } catch (error: any) {
     console.log("ProductExist", error.mess);

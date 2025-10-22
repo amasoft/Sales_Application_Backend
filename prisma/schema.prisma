@@ -64,6 +64,7 @@ model SalesSummary {
   createdById   Int?
   createdBy     User?       @relation(fields: [createdById], references: [id])
   items         SalesItem[]
+  isDeleted      Boolean   @default(false)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 }
