@@ -4,3 +4,8 @@ node_modules
 
 /src/generated/prisma
 node_modules/
+node_modules/
+dist/
+uploads/
+.env
+package-lock.json

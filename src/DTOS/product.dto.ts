@@ -1,16 +1,5 @@
 // This matches exactly what the client sends
 export interface CreateProductDTO {
-//   name: string;
-//   description?: string;
-//   product_code_no: string;
-//   unit_price: string;      // comes as string from JSON
-//   quantity: string;        // comes as string from JSON
-//   image_URL?: string;
-//   category_id: string;
-//   product_type: string;
-//   propertise?: string;     // JSON string from client
-	
-
 name: string;
   description?: string;
   productCodeNo: string;

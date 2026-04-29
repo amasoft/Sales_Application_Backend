@@ -29,8 +29,8 @@ export class SummaryController {
         // details = {
         //     total: sumTotal
         // }
-        return res.status(201).json({
-            message: "Todays Sale record fetched successfully",
+        return res.status(200).json({
+            message: "Todays Sales record fetched successfully",
             // details,
             sales: sales
         })

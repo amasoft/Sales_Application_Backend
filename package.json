@@ -6,7 +6,7 @@
   "dependencies": {
     "@prisma/client": "^6.16.1",
     "chalk": "^5.6.2",
-    "cloudinary": "^2.7.0",
+    "cloudinary": "^1.29.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "multer": "^2.0.2",
@@ -18,7 +18,8 @@
     "runstart": "nodemon src/server.ts",
     "prisma_studio": "npx prisma studio",
     "build": "tsc",
-    "start": "node dist/server.js",
+    "start": "npm run build && node dist/server.js",
+    "postinstall": "prisma generate",
     "prisma": "prisma",
     "worker": "yarn ts-node src/Queue/emailWorker.ts"
   },
@@ -26,7 +27,7 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.3",
     "@types/multer": "^2.0.0",
-    "@types/node": "^24.3.1",
+    "@types/node": "^25.3.2",
     "nodemon": "^3.1.10",
     "prisma": "^6.16.1",
     "ts-node": "^10.9.2",

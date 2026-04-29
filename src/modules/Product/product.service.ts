@@ -1,9 +1,9 @@
-import { Product } from './../../generated/prisma/index.d';
-import { PrismaClient, Prisma } from "../../generated/prisma";
+// import { Product } from './../../generated/prisma/index.d';
+// import { PrismaClient, Prisma } from "../../generated/prisma";
 import { CreateProductDTO } from "../../DTOS/product.dto";
 import { ProductRepository } from "./product.repository";
 
-const prisma = new PrismaClient();
+// const prisma = new PrismaClient();
 const productRepo = new ProductRepository();
 
 export class ProductService {

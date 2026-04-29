@@ -1,73 +1,117 @@
-// import { Prisma, PrismaClient } from "@prisma/client";
-import { PrismaClient, Prisma } from "../../generated/prisma";  // adjust path as needed
+import { Prisma, PrismaClient } from "@prisma/client";
+// import { PrismaClient, Prisma } from "../../generated/prisma";  // adjust path as needed
+// import prisma from "../../"
+// import prisma from "../../prisma_connection/prisma";
 
 const prisma = new PrismaClient();
 
 export class SalesRepository {
-  async createSale(saleData: any) {
-    return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-      // Step 1: Create SalesSummary
-      const salesSummary = await tx.salesSummary.create({
-        data: {
-          invoiceNo: `INV-${Date.now()}`,  // simple unique invoice generator
-          customerName: saleData.customerName || null,
-          paymentMethod: saleData.paymentMethod,
-          totalAmount: 0,
-          createdById: saleData.createdById,
-        },
+
+async createSale(saleData: any) {
+  return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+
+    // Step 1: Create SalesSummary
+    const salesSummary = await tx.salesSummary.create({
+      data: {
+        invoiceNo: `INV-${Date.now()}`,
+        customerName: saleData.customerName || null,
+        paymentMethod: saleData.paymentMethod,
+        totalAmount: 0,
+        createdById: saleData.createdById,
+      },
+    });
+
+    let totalAmount = 0;
+    const receiptItemsBuffer: any[] = []; // snapshot storage
+
+    // Step 2: Process items
+    for (const item of saleData.items) {
+      const product = await tx.product.findUnique({
+        where: { id: item.productId },
       });
 
-      let totalAmount = 0;
-
-      // Step 2: Add each SalesItem
-      for (const item of saleData.items) {
-        const product = await tx.product.findUnique({
-          where: { id: item.productId },
-        });
-
-        if (!product) throw new Error("Product not found");
-        if (product.quantity < item.quantity) {
-          throw new Error(`Not enough stock for ${product.name}`);
-        }
-
-        const unitPrice = Number(product.price);
-        const subtotal = unitPrice * item.quantity;
-        totalAmount += subtotal;
-
-        // Create SalesItem
-        await tx.salesItem.create({
-          data: {
-            salesSummaryId: salesSummary.id,
-            productId: product.id,
-            quantity: item.quantity,
-            unitPrice,
-            subtotal,
-          },
-        });
-
-        // Update product stock
-        await tx.product.update({
-          where: { id: product.id },
-          data: { quantity: product.quantity - item.quantity },
-        });
+      if (!product) throw new Error("Product not found");
+      if (product.quantity < item.quantity) {
+        throw new Error(`Not enough stock for ${product.name}`);
       }
 
-      // Step 3: Update totalAmount in SalesSummary
-      return tx.salesSummary.update({
-        where: { id: salesSummary.id },
-        data: { totalAmount },
-        include: {
-          items: {
-            include: { product: true },
-          },
+      const unitPrice = Number(product.price);
+      const subtotal = unitPrice * item.quantity;
+      totalAmount += subtotal;
+
+      // Create SalesItem
+      await tx.salesItem.create({
+        data: {
+          salesSummaryId: salesSummary.id,
+          productId: product.id,
+          quantity: item.quantity,
+          unitPrice,
+          subtotal,
         },
       });
+
+      // Prepare snapshot for receipt
+      receiptItemsBuffer.push({
+        productName: product.name,
+        // productModel: product.propertise?.model || null,
+        quantity: item.quantity,
+        unitPrice,
+        lineTotal: subtotal,
+      });
+
+      // Update stock
+      await tx.product.update({
+        where: { id: product.id },
+        data: { quantity: product.quantity - item.quantity },
+      });
+    }
+
+    // Step 3: Update totalAmount in SalesSummary
+    const updatedSale = await tx.salesSummary.update({
+      where: { id: salesSummary.id },
+      data: { totalAmount },
     });
-  }
+
+    // =========================
+    // ✅ Step 4: Create Receipt
+    // =========================
+
+    const receipt = await tx.receipt.create({
+      data: {
+        receiptNo: `RCP-${new Date().toISOString().slice(0,10).replace(/-/g,"")}-${Date.now()}`,
+        salesSummaryId: updatedSale.id,
+        totalAmount,
+        paymentMethod: updatedSale.paymentMethod,
+        items: {
+          create: receiptItemsBuffer.map(item => ({
+            productName: item.productName,
+            productModel: item.productModel,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            lineTotal: item.lineTotal,
+          }))
+        }
+      },
+      include: {
+        items: true
+      }
+    });
+
+    // =========================
+    // Step 5: Return everything
+    // =========================
+
+    return {
+      sale: updatedSale,
+      receipt
+    };
+  });
+}
+
 
   async getSales() {
     const sales = await prisma.salesSummary.findMany({
-      where:{isDeleted:false},
+      where: { isDeleted: false },
       include: {
         createdBy: {
           select: { name: true }
@@ -160,3 +204,68 @@ export class SalesRepository {
     })
   }
 }
+
+
+//main sales controntolleer
+  // async createSale(saleData: any) {
+  //   return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+  //     // Step 1: Create SalesSummary
+  //     const salesSummary = await tx.salesSummary.create({
+  //       data: {
+  //         invoiceNo: `INV-${Date.now()}`,  // simple unique invoice generator
+  //         customerName: saleData.customerName || null,
+  //         paymentMethod: saleData.paymentMethod,
+  //         totalAmount: 0,
+  //         createdById: saleData.createdById,
+  //       },
+  //     });
+
+  //     let totalAmount = 0;
+
+  //     // Step 2: Add each SalesItem
+
+  //     //a:fetch each produt details
+  //     for (const item of saleData.items) {
+  //       const product = await tx.product.findUnique({
+  //         where: { id: item.productId },
+  //       });
+  //       //b:check product Availability
+  //       if (!product) throw new Error("Product not found");
+  //       if (product.quantity < item.quantity) {
+  //         throw new Error(`Not enough stock for ${product.name}`);
+  //       }
+
+  //       const unitPrice = Number(product.price);
+  //       const subtotal = unitPrice * item.quantity;
+  //       totalAmount += subtotal;
+
+  //       // Create SalesItem
+  //       await tx.salesItem.create({
+  //         data: {
+  //           salesSummaryId: salesSummary.id,
+  //           productId: product.id,
+  //           quantity: item.quantity,
+  //           unitPrice,
+  //           subtotal,
+  //         },
+  //       });
+
+  //       // Update product stock
+  //       await tx.product.update({
+  //         where: { id: product.id },
+  //         data: { quantity: product.quantity - item.quantity },
+  //       });
+  //     }
+
+  //     // Step 3: Update totalAmount in SalesSummary
+  //     return tx.salesSummary.update({
+  //       where: { id: salesSummary.id },
+  //       data: { totalAmount },
+  //       include: {
+  //         items: {
+  //           include: { product: true },
+  //         },
+  //       },
+  //     });
+  //   });
+  // }

@@ -10,13 +10,18 @@ export class SalesController {
         try {
             const saleData = req.body;
             const result = await salesService.addSale(saleData);
+            console.log("addSales results", JSON.stringify(result));
 
             res.status(201).json({
                 message: "Sale recorded successfully",
                 data: result,
             });
         } catch (err: any) {
-            res.status(400).json({ error: err.message });
+            console.log("addSales" + err);
+            res.status(400).json({
+                status: 400,
+                message: err.message,
+            });
         }
     }
 
@@ -38,7 +43,7 @@ export class SalesController {
                 status: 200,
                 count: sales.length,
                 message: "Product fetched  successfully",
-                product: sales
+                products: sales
             });
         } catch (error: any) {
             // console.log("error patr", JSON.stringify(error));
@@ -93,7 +98,7 @@ export class SalesController {
             console.log("createdProduct", JSON.stringify(sales));
 
             res.status(200).json({
-                 sales
+                sales
             });
         } catch (error: any) {
             // console.log("error patr", JSON.stringify(error));

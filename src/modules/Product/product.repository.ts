@@ -1,10 +1,10 @@
-import { PrismaClient, Product, Prisma } from "../../generated/prisma";
-import { CreateProductDTO } from "../../DTOS/product.dto";
 
+import { PrismaClient} from "@prisma/client";
+import { CreateProductDTO } from "../../DTOS/product.dto";
 const prisma = new PrismaClient();
 
 export class ProductRepository {
-  async create(data: any): Promise<Product> {
+  async create(data: CreateProductDTO) {
 
     try {
       return await prisma.product.create({ data });
@@ -16,11 +16,12 @@ export class ProductRepository {
 
   }
 
-  async findBYCodeNumber(productCodeNo: string) {
+  async   findBYCodeNumber(productCodeNo: string) {
     console.log(`findby iD ${productCodeNo}`)
     const product = await prisma.product.findUnique({ where: { productCodeNo }, include: { category: {select:{
       name:true
     }} } })
+    
     return product
   }
   async getAllProducts() {

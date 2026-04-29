@@ -14,9 +14,10 @@ productrouter.post(
   uploadImageMiddleware,
   ProductController.addProduct
 );
-productrouter.get("/:productCodeNo", ProductController.getProductBYID)
-productrouter.get("/", ProductController.getAllProducts)
-productrouter.put("/", upload.single("image"), checkProductExist, uploadImageMiddleware,
-
+productrouter.get("/:productCodeNo", ProductController.getProductBYID)///
+productrouter.get("/", ProductController.getAllProducts)  ,////
+// productrouter.put("/", upload.single("image"), checkProductExist, uploadImageMiddleware,
+productrouter.put("/",upload.single("image"), checkProductExist,
+  uploadImageMiddleware,
   ProductController.updateProduct)
 export default productrouter

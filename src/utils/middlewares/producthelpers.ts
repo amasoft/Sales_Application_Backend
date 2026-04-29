@@ -1,3 +1,4 @@
+// import { Product } from './../../generated/prisma/index.d';
 // import { upload } from "../../config/multer.js";
 import { ProductRepository } from "../../modules/Product/product.repository";
 import multer from "multer";
@@ -27,12 +28,6 @@ cloudinary.config({
 // 1️⃣ Setup multer (for reading files from the request)
 const storage = multer.diskStorage({}); // store file temporarily
 
-// 2️⃣ Wrap multer into our middleware
-// This means: expect a single file from the frontend with field name "image"
-// const uploadMulter = upload.single("image");
-
-
-
 export const ProductExist = async (req: Request, res: Response, next: NextFunction) => {
 
   console.log("Checking if product exists...", req.body);
@@ -59,6 +54,7 @@ export const checkProductExist = async (req: Request, res: Response, next: NextF
   try {
     const product_code = req.body.productCodeNo;
     const productExist = await productRepo.findBYCodeNumber(product_code);
+    console.log("ProductExist Result", JSON.stringify(productExist));
 
     if (!productExist) {
       return res.json({
@@ -67,23 +63,25 @@ export const checkProductExist = async (req: Request, res: Response, next: NextF
       });
     }
 
-      (req as any).productQTY = productExist.quantity;
+    (req as any).productQTY = productExist.quantity;
+    (req as any).Product = productExist;
 
     next();
   } catch (error: any) {
-    console.log("ProductExist", error.mess);
+    console.log("ProductExist", error.message);
     throw new Error("Error inserting user: " + error.message); // Ensure the error is thrown
   }
 };
 export const upload = multer({ storage }).single("image");
 
 export const uploadImageMiddleware = async (req: Request, res: Response, next: NextFunction) => {
-    console.log("Uploaded file data:", req.file);
+  console.log("Uploaded file data:", req.file);
 
   if (!req.file) {
-    return res.status(400).json({ message: "No file uploaded" });
+    // return res.status(400).json({ message: "No file uploaded" });
+    return next()
   }
-
+       
   try {
     const result = await cloudinary.uploader.upload(req.file.path, { folder: "products" });
     req.body.imageUrl = result.secure_url;
@@ -91,6 +89,7 @@ export const uploadImageMiddleware = async (req: Request, res: Response, next: N
     fs.unlinkSync(req.file.path); // delete local file
     next();
   } catch (err) {
+    console.log("Cloudinary:::" + JSON.stringify(err))
     return res.status(500).json({ message: "Cloudinary upload failed", error: (err as Error).message });
   }
 };

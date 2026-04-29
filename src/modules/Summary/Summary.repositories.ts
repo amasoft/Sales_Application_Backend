@@ -1,4 +1,4 @@
-import { PrismaClient, Product, Prisma } from "../../generated/prisma";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { CreateProductDTO } from "../../DTOS/product.dto";
 
 const prisma = new PrismaClient();
@@ -23,7 +23,7 @@ export class SummaryRepository {
     //     return sales
     // }
 
-    async getTodaysSale() {
+    async  getTodaysSale() {
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
 

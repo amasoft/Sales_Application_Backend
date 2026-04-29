@@ -46,10 +46,18 @@ export class ProductController {
             const { productCodeNo } = req.params
 
             const product = await service.getProductByCode(productCodeNo);
+            var result = {
+                id: product?.id,
+                name: product?.name,
+                productCodeNo: product?.productCodeNo,
+                category_name: product?.category?.name || null
+            };
+
             const formattedProduct = {
-                ...product, category: product?.category.name ?? null
+                ...product,
+                // category: product?.category.name ?? null,
             }
-            if (!formattedProduct) {
+            if (!result) {
                 return res.status(201).json({
                     status: 200,
                     message: "No product ",
@@ -61,7 +69,7 @@ export class ProductController {
             res.status(201).json({
                 status: 200,
                 message: "Product fetched  successfully",
-                product: formattedProduct
+                product: result
             });
         } catch (error: any) {
             // console.log("error patr", JSON.stringify(error));
@@ -80,16 +88,26 @@ export class ProductController {
                 });
 
             }
-            // console.log("createdProduct", JSON.stringify(products));
+            const flatProducts = products.map(p => ({
+                id: p.id,
+                name: p.name,
+                description: p.description,
+                productCodeNo: p.productCodeNo,
+                price: p.price,
+                quantity: p.quantity,
+                imageURL: p.imageURL,
+                productType: p.productType,
+                propertise: p.propertise,
+                category_name: p.category?.name || null
+            }));
 
             res.status(201).json({
                 status: 200,
                 count: products.length,
                 message: "Product fetched  successfully",
-                product: products
+                products: flatProducts
             });
         } catch (error: any) {
-            // console.log("error patr", JSON.stringify(error));
             res.status(500).json({ error: error.message });
         }
     }
@@ -100,18 +118,23 @@ export class ProductController {
             console.log("productCodeNo", productCodeNo);
 
             const currentQTY = (req as any).productQTY
-
+            // const imageURL =
+            //     req.body.imageUrl || (req as any).product.imageUrl;
             const data = {
                 name: req.body.name,
                 description: req.body.description,
                 price: req.body.price,
-                quantity: Number(req.body.quantity)+currentQTY, // Remember to hash the password in the service
-                imageURL: req.body.imageUrl,
+                quantity: Number(req.body.quantity) + currentQTY, // Remember to hash the password in the service
+                // imageURL: imageURL,
                 categoryId: Number(req.body.categoryId),
                 productType: req.body.productType,
                 propertise: JSON.stringify(req.body.propertise),
+                  ...(req.body.imageUrl && { imageURL: req.body.imageUrl })
+
             };
-            // console.log("data  ", JSON.stringify(data));
+            
+
+            console.log("update data  "+ JSON.stringify(data));
             const products = await service.updateProduct(productCodeNo, data)
             // console.log("createdProduct", JSON.stringify(products));
 
@@ -121,9 +144,26 @@ export class ProductController {
                 product: products
             });
         } catch (error: any) {
-            // console.log("error patr", JSON.stringify(error));
+            console.log("error patr", JSON.stringify(error));
             res.status(500).json({ error: error.message });
         }
     }
 }
 
+//  {
+//             "id": 8,
+//             "name": "iphone",
+//             "description": "good phone",
+//             "productCodeNo": "\"N34444\"",
+//             "price": "3000",
+//             "quantity": 3,
+//             "imageURL": "rrr",
+//             "productType": "iphone",
+//             "propertise": "\"red\"",
+//             "createdAt": "2025-09-24T05:48:40.097Z",
+//             "updatedAt": "2025-09-24T05:48:40.097Z",
+//             "categoryId": 1,
+//             "category": {
+//                 "name": "Mobile Phones"
+//             }
+//         },
