@@ -12,6 +12,10 @@ export class SalesController {
             const result = await salesService.addSale(saleData);
             console.log("addSales results", JSON.stringify(result));
 
+
+            //             var data={
+            //     ...result,cashier:result
+            // }
             res.status(201).json({
                 message: "Sale recorded successfully",
                 data: result,
@@ -25,33 +29,118 @@ export class SalesController {
         }
     }
 
-    static async getSales(req: Request, res: Response) {
-        try {
+//     static async getSales(req: Request, res: Response) {
+//         try {
 
 
-            const sales = await salesService.getSales()
-            if (!sales) {
-                return res.status(201).json({
-                    status: 200,
-                    message: "No sales  ",
-                });
+//             const sales = await salesService.getSales()
+            
+//             if (!sales) {
+//                 return res.status(201).json({
+//                     status: 200,
+//                     message: "No sales  ",
+//                 });
 
-            }
-            console.log("createdProduct", JSON.stringify(sales));
+//             }
+//             console.log("createdProduct", JSON.stringify(sales));
+// const updatedSales = sales.map((sale) => ({
+//                 ...sale,
+//                 quantity: sale.items.reduce(
+//                     (total, item) => total + item.quantity,
+//                     0
+//                 ),
+//             }));
+//             res.status(201).json({
+//                 status: 200,
+//                 count: sales.length,
+//                 message: "Product fetched  successfully",
+//                 sales: updatedSales
+//             });
+//         } catch (error: any) {
+//             // console.log("error patr", JSON.stringify(error));
+//             res.status(500).json({ error: error.message });
+//         }
 
-            res.status(201).json({
-                status: 200,
-                count: sales.length,
-                message: "Product fetched  successfully",
-                products: sales
-            });
-        } catch (error: any) {
-            // console.log("error patr", JSON.stringify(error));
-            res.status(500).json({ error: error.message });
-        }
 
+//     }
 
+static async getSales(req: Request, res: Response) {
+  try {
+    const sales = await salesService.getSales();
+
+    if (!sales || sales.length === 0) {
+      return res.status(200).json({
+        status: 200,
+        message: "No sales found",
+        sales: [],
+      });
     }
+
+    const formattedSales = sales.map((sale) => {
+      const totalQuantity = sale.items.reduce(
+        (total, item) => total + item.quantity,
+        0
+      );
+
+      return {
+        saleDetails: {
+          saleId: sale.id,
+          invoiceNo: sale.invoiceNo,
+          date: sale.date,
+          status: sale.status,
+          createdAt: sale.createdAt,
+        },
+
+        customerDetails: {
+          customerName: sale.customerName,
+        },
+
+        paymentDetails: {
+          paymentMethod: sale.paymentMethod,
+          totalAmount: sale.totalAmount,
+        },
+
+        createdBy: {
+          name: sale.createdBy?.name,
+        },
+
+        meta: {
+          totalQuantity,
+          totalItems: sale.items.length,
+        },
+
+        items: sale.items.map((item) => ({
+          itemDetails: {
+            itemId: item.id,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            subtotal: item.subtotal,
+          },
+
+          productDetails: {
+            productId: item.product?.id,
+            name: item.product?.name,
+            price: item.product?.price,
+            productCodeNo: item.product?.productCodeNo,
+          },
+        })),
+      };
+    });
+
+    return res.status(200).json({
+      status: 200,
+      count: formattedSales.length,
+      message: "Sales fetched successfully",
+      sales: formattedSales,
+    });
+
+  } catch (error: any) {
+    return res.status(500).json({
+      status: 500,
+      error: error.message,
+    });
+  }
+}
 
     static async getSale(req: Request, res: Response) {
         try {

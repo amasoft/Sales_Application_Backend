@@ -20,10 +20,12 @@ export class ProductController {
                 description: req.body.description,
                 productCodeNo: req.body.productCodeNo,
                 price: req.body.price,
+                sellingPrice: req.body.sellingPrice,
                 quantity: Number(req.body.quantity), // Remember to hash the password in the service
                 imageURL: req.body.imageUrl,
                 categoryId: Number(req.body.categoryId),
                 productType: req.body.productType,
+                isActive: req.body.isActive,
                 propertise: JSON.stringify(req.body.propertise),
             };
             // console.log("data", newProduct);
@@ -69,7 +71,8 @@ export class ProductController {
             res.status(201).json({
                 status: 200,
                 message: "Product fetched  successfully",
-                product: result
+                product: result,
+                product_details: product
             });
         } catch (error: any) {
             // console.log("error patr", JSON.stringify(error));
@@ -95,6 +98,7 @@ export class ProductController {
                 productCodeNo: p.productCodeNo,
                 price: p.price,
                 quantity: p.quantity,
+                sellingPrice: p.sellingPrice,
                 imageURL: p.imageURL,
                 productType: p.productType,
                 propertise: p.propertise,
@@ -124,17 +128,19 @@ export class ProductController {
                 name: req.body.name,
                 description: req.body.description,
                 price: req.body.price,
-                quantity: Number(req.body.quantity) + currentQTY, // Remember to hash the password in the service
+                sellingPrice: req.body.sellingPrice,
+                quantity: Number(req.body.quantity), // Remember to hash the password in the service
                 // imageURL: imageURL,
                 categoryId: Number(req.body.categoryId),
                 productType: req.body.productType,
                 propertise: JSON.stringify(req.body.propertise),
-                  ...(req.body.imageUrl && { imageURL: req.body.imageUrl })
+                isActive: req.body.isActive === "true",
+                ...(req.body.imageUrl && { imageURL: req.body.imageUrl })
 
             };
-            
 
-            console.log("update data  "+ JSON.stringify(data));
+
+            console.log("update data  " + JSON.stringify(data));
             const products = await service.updateProduct(productCodeNo, data)
             // console.log("createdProduct", JSON.stringify(products));
 

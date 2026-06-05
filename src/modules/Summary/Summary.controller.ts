@@ -18,20 +18,9 @@ export class SummaryController {
             })
             return
         }
-        // let details = {}
-        // let sumTotal = 0
-        // for (var i = 0; i < sales.length; i++) {
-
-        //     console.log(`ammount  ${sales[i].totalAmount}`)
-        //     // sales[i].totalAmount = +sales[i].totalAmount
-        //     sumTotal+=sales[i].totalAmount
-        // }
-        // details = {
-        //     total: sumTotal
-        // }
+      
         return res.status(200).json({
             message: "Todays Sales record fetched successfully",
-            // details,
             sales: sales
         })
     }

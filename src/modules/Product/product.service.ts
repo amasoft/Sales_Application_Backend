@@ -13,11 +13,14 @@ export class ProductService {
             description: data.description,
             productCodeNo: data.productCodeNo,
             price: data.price,
+            sellingPrice: data.sellingPrice,
             quantity: data.quantity,
             imageURL: data.imageURL,
             productType: data.productType,
             propertise: data.propertise,
             categoryId: data.categoryId,
+            isActive:data.isActive
+    
         };
         const product = await productRepo.create(dto);
 
@@ -42,11 +45,14 @@ export class ProductService {
             description: data.description,
             productCodeNo: data.productCodeNo,
             price: data.price,
+            sellingPrice: data.sellingPrice,
             quantity: data.quantity,
             imageURL: data.imageURL,
             productType: data.productType,
             propertise: data.propertise,
             categoryId: data.categoryId,
+            isActive:data.isActive
+
         };
         const product=await productRepo.updateProduct(productCode,dto)
         return product
