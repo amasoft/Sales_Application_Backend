@@ -1,27 +1,7 @@
-import { Prisma, PrismaClient } from "@prisma/client";
 import { CreateProductDTO } from "../../DTOS/product.dto";
-
-const prisma = new PrismaClient();
+import { prisma } from '../../prisma';
 
 export class SummaryRepository {
-  //get today total sale
-  // async getTodaysSale() {
-  //     const startOfDay = new Date();
-  //     startOfDay.setUTCHours(0, 0, 0, 0);
-
-  //     const endOfDay = new Date();
-  //     endOfDay.setUTCHours(23, 59, 59, 999);
-  //     const sales = await prisma.salesSummary.findMany({
-  //         where: {
-  //             date: {
-  //                 gte: startOfDay,
-  //                 lte: endOfDay
-  //             }
-  //         }
-  //     })
-
-  //     return sales
-  // }
 
   async getTodaysSale() {
     const startOfDay = new Date();
@@ -85,7 +65,7 @@ export class SummaryRepository {
 // const product =await prisma.product.fin
         return {
           saleId: sale.createdById,
-          saleName: user?.name || "Unknown",
+          saleName: user?.surname || "Unknown",
           invoiceNo: sale.invoiceNo,
           quantity: result._sum.quantity,
           product_details: result,
@@ -97,7 +77,7 @@ export class SummaryRepository {
 
           status: sale.status,
 
-          createdBy: sale.createdBy?.name || "Unknown",
+          createdBy: sale.createdBy?.surname || "Unknown",
 
           date: sale.date,
           // totalSales: sale._sum.totalAmount || 0,

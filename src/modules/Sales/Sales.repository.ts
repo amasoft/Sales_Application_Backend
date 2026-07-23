@@ -1,10 +1,5 @@
-import { Prisma, PrismaClient } from "@prisma/client";
-// import { PrismaClient, Prisma } from "../../generated/prisma";  // adjust path as needed
-// import prisma from "../../"
-// import prisma from "../../prisma_connection/prisma";
-
-const prisma = new PrismaClient();
-
+import { Prisma } from "@prisma/client";
+import { prisma } from '../../prisma';
 export class SalesRepository {
 
 async createSale(saleData: any) {
@@ -114,7 +109,7 @@ async createSale(saleData: any) {
       where: { isDeleted: false },
       include: {
         createdBy: {
-          select: { name: true }
+          select: { surname: true }
         },
         items: {
           // select: {},
@@ -136,7 +131,7 @@ async createSale(saleData: any) {
       where: { id: Number(sale_id) },
       include: {
         createdBy: {
-          select: { name: true }
+          select: { surname: true }
         },
         items: {
           include: {
@@ -198,7 +193,7 @@ async createSale(saleData: any) {
   async softDeleteSale(sale_id: any) {
     console.log(`deleteSale  ${sale_id}`)
     const salesID = Number(sale_id)
-    await prisma.salesSummary.update({
+  return  await prisma.salesSummary.update({
       where: { id: salesID },
       data: { isDeleted: true }
     })

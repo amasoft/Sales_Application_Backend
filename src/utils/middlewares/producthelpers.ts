@@ -1,25 +1,18 @@
-// import { Product } from './../../generated/prisma/index.d';
-// import { upload } from "../../config/multer.js";
+
 import { ProductRepository } from "../../modules/Product/product.repository";
 import multer from "multer";
 import { Request, Response, NextFunction } from "express";
+import { v2 as cloudinary } from "cloudinary";
 
 const upload_d = multer().none(); // Parse form data but don't process file
 const productRepo = new ProductRepository()
-// import multer from "multer";
-// import cloudinary from "../../config/cloudinary";// your Cloudinary config file
-import { v2 as cloudinary } from "cloudinary";
 
 import fs from "fs";
 
 cloudinary.config({
-  // cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  // api_key: process.env.CLOUDINARY_API_KEY,
-  // api_secret: process.env.CLOUDINARY_API_SECRET,
-
-  cloud_name: "dqtmkxnhz",
-  api_key: "111224326832986",
-  api_secret: "w7dUWGdwGVGfbHYyq2ybxF-mMKY",
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
 

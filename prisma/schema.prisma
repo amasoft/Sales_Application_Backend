@@ -26,6 +26,14 @@ model Product {
   salesItems    SalesItem[]
 }
 
+model RefreshToken {
+id Int @id @default(autoincrement())
+token String @unique
+userId Int
+user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+expiresAt DateTime
+createdAt DateTime @default(now())
+}
 model Category {
   id       Int       @id @default(autoincrement())
   name     String    @unique
@@ -72,10 +80,26 @@ model SalesItem {
 model User {
   id        Int            @id @default(autoincrement())
   email     String         @unique
-  name      String?
+  surname      String @default("")
+  firstName      String @default("")
+  password      String @default("")
+  mobileNumber String @default("")
+  profile_picture String?
+  passwordResets PasswordReset[]
   role      Role           @default(SALES_GIRL)
   createdAt DateTime       @default(now())
   sales     SalesSummary[]
+  refreshTokens RefreshToken[]
+
+}
+
+model PasswordReset {
+  id Int @id @default(autoincrement())
+  token String @unique
+  userId Int
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
 
 model Receipt {
@@ -85,7 +109,7 @@ model Receipt {
   totalAmount    Float
   paymentMethod  String
   createdAt      DateTime      @default(now())
-  salesSummary   SalesSummary  @relation(fields: [salesSummaryId], references: [id])
+  salesSummary   SalesSummary  @relation(fields: [salesSummaryId], references: [id],onDelete:Cascade)
   items          ReceiptItem[]
 }
 
@@ -98,7 +122,7 @@ model ReceiptItem {
   unitPrice    Float
   lineTotal    Float
   createdAt    DateTime @default(now())
-  receipt      Receipt  @relation(fields: [receiptId], references: [id])
+  receipt      Receipt  @relation(fields: [receiptId], references: [id],onDelete:Cascade)
 
   @@index([receiptId])
 }

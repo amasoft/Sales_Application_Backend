@@ -1,11 +1,6 @@
 import { Customer } from './../../../node_modules/.prisma/client/index.d';
-
-// import { PrismaClient } from "@prisma/client";
-import { Prisma, PrismaClient } from "@prisma/client";
-
-import { CreateProductDTO } from "../../DTOS/product.dto";
 import { CreateCustomerDTO } from "../../DTOS/customer.dto";
-const prisma = new PrismaClient();
+import { prisma } from '../../prisma';
 
 export class CustomerRepository {
   async create(data: CreateCustomerDTO) {

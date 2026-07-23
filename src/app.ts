@@ -1,5 +1,6 @@
 // import express from "express"
 import express, { Application } from "express";
+import cookieParser from "cookie-parser";
 
 import apiRouter from "./modules"
 
@@ -13,11 +14,13 @@ const app: Application = express();
 // app.use(cors());
 
 app.use(cors({
-  origin: "http://localhost:3000",
+  // origin: "http://localhost:3000",
+  origin: "http://localhost:5173",
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 app.use(express.json())
+  app.use(cookieParser());  // <-- must come before routes
 app.use("/api/v1",apiRouter)
 app.use("/test",()=>{console.log("WELCOME TO API ROUTES")})
 
