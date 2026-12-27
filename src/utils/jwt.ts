@@ -5,7 +5,8 @@ export const generateAccessToken = (
     payload: any
 ) => {
     return jwt.sign(payload, process.env.JWT_ACCESS_SECRET!, {
-        expiresIn: "1m"
+        // expiresIn: "10m"
+        expiresIn: "40m"
     }
     )
 }

@@ -1,8 +1,9 @@
+// import { refreshToken } from './../Admin/auth.controller';
 import jwt from "jsonwebtoken";
 
 // import { generateAccessToken } from "../../../utils/token";
 import { TokenRepository } from "./token.repository";
-import { generateAccessToken } from "../../utils/jwt";
+import { generateAccessToken, generateRefreshToken } from "../../utils/jwt";
 import { AuthService } from "../Admin/auth.service";
 
 export class TokenService {
@@ -31,8 +32,6 @@ private authService;
 
         }
 
-
-
         if (storedToken.expiresAt < new Date()) {
             await this.refreshTokenRepository.delete(token);
             
@@ -58,15 +57,14 @@ private authService;
 
         }
 
-
-
         const accessToken =
             generateAccessToken(user);
-
+const refreshToken=generateRefreshToken(user)
 
 
         return {
             accessToken,
+            refreshToken,
             user
         };
 

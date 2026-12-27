@@ -10,24 +10,25 @@ export class CustomerRepository {
     } catch (e: any) {
       console.error("Prisma error:", e.message);
       console.error("Meta:", e.meta);
-      throw e;
+      throw e.message;
     }
 
   }
 
-  async findBYCodeNumber(productCodeNo: string) {
-    console.log(`findby iD ${productCodeNo}`)
-    const product = await prisma.product.findUnique({
-      where: { productCodeNo }, include: {
-        category: {
-          select: {
-            name: true
-          }
-        }
-      }
+ async findUserByPhoneNumber(phone: string) {
+    console.log(`user Email ${phone}`)
+    const userExist = await prisma.customer.findUnique({
+      where: {  phone }
     })
 
-    return product
+    return userExist
+  }
+  async findUserByID(id: number) {
+    console.log(`findby iD ${id}`)
+    const user = await prisma.customer.findUnique({
+      where: { id }
+    })
+
   }
   async getAllCustomers() {
     const customers = await prisma.customer.findMany({
@@ -35,10 +36,7 @@ export class CustomerRepository {
     })
     return customers
   }
-  async updateProduct(productCodeNo: string, data: any) {
-    const product = await prisma.product.update({ where: { productCodeNo }, data: data })
-    return product
-  }
+ 
 }
 
 

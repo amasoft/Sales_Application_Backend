@@ -66,8 +66,20 @@ export class SalesController {
 
   static async getSales(req: Request, res: Response) {
     try {
-      console.log(`Recieved User:::${JSON.stringify(req.user)}`)
-      const sales = await salesService.getSales();
+      console.log(`getSales Recieved User:::${JSON.stringify(req.user)}`)
+
+      const user = req.user;
+
+    console.log(`getSales Received User:::${JSON.stringify(user)}`);
+
+    if (!user) {
+      return res.status(401).json({
+        message: "Unauthorized. Please log in.",
+      });
+    }
+
+    const { id, role } = user;
+      const sales = await salesService.getSales(id);
 
       if (!sales || sales.length === 0) {
         return res.status(200).json({
@@ -78,6 +90,7 @@ export class SalesController {
       }
 
       const formattedSales = sales.map((sale) => {
+        console.log(`SALESSS:::${JSON.stringify(sale)}`)
         const totalQuantity = sale.items.reduce(
           (total, item) => total + item.quantity,
           0
@@ -102,7 +115,7 @@ export class SalesController {
           },
 
           createdBy: {
-            name: sale.createdBy?.surname,
+            name: `${sale.createdBy?.surname } ${sale.createdBy?.firstName }`,
           },
 
           meta: {
@@ -111,11 +124,14 @@ export class SalesController {
           },
 
           items: sale.items.map((item) => ({
+            
+            
             itemDetails: {
               itemId: item.id,
               quantity: item.quantity,
               unitPrice: item.unitPrice,
               subtotal: item.subtotal,
+              sellingPrice:item.sellingPrice
             },
 
             productDetails: {

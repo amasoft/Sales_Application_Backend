@@ -8,11 +8,7 @@ export class TokenRepository {
         return token
     }
 
-
-
     async findByToken(token: string) {
-
-
         return prisma.refreshToken.findUnique({
 
             where: {
@@ -27,15 +23,8 @@ export class TokenRepository {
 
     }
 
-
-
-
-
     async delete(token: string) {
-
-
         return prisma.refreshToken.delete({
-
             where: {
                 token
             }
@@ -58,7 +47,4 @@ export class TokenRepository {
         })
 
     }
-
-
-
 }

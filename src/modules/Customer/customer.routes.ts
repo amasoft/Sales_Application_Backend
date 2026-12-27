@@ -7,9 +7,11 @@ const upload = multer({ dest: "uploads/" }); // Temporary storage for uploaded f
 
 
 import { checkProductExist, ProductExist, uploadImageMiddleware } from "../../utils/middlewares/producthelpers";
+import { isCustomerExist } from "../../utils/middlewares/customerhelpers";
 customerrouter.post(
   "/",
   // ProductExist,
+  isCustomerExist,
   CustomerController.addCustomer
 );
 // productrouter.get("/:productCodeNo", ProductController.getProductBYID)///

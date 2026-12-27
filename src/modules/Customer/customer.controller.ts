@@ -30,10 +30,10 @@ export class CustomerController {
 
             res.status(201).json({
                 status: 200,
-                message: "Product created successfully",
+                message: "Customer  Added successfully",
             });
         } catch (error: any) {
-            // console.log("error patr", JSON.stringify(error));
+            console.log("error patr", JSON.stringify(error));
             res.status(500).json({ error: error.message });
         }
     }

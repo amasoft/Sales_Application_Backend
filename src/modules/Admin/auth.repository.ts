@@ -2,9 +2,12 @@
 // const prisma = new PrismaClient();
 import { prisma } from '../../prisma';
 import { registerAdminDto } from '../../DTOS/AdminDTOS/registerAdmin.dto';
+import { Role } from '@prisma/client';
+
+type CreateUserData = registerAdminDto & { role: Role };
 
 export class AuthRepository {
-  async create(data: registerAdminDto) {
+  async create(data: CreateUserData) {
 
     try {
       return await prisma.user.create({ data });

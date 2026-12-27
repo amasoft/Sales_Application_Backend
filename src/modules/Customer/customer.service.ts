@@ -9,17 +9,6 @@ const customerRepo = new CustomerRepository();
 export class CustomerService {
     async createCustomer(data: any) {
         const dto: CreateCustomerDTO = {
-            // name: data.name,
-            // description: data.description,
-            // productCodeNo: data.productCodeNo,
-            // price: data.price,
-            // sellingPrice: data.sellingPrice,
-            // quantity: data.quantity,
-            // imageURL: data.imageURL,
-            // productType: data.productType,
-            // propertise: data.propertise,
-            // categoryId: data.categoryId,
-            // isActive:data.isActive
 
             firstName: data.firstname,
             lastName: data.lastname,
@@ -33,35 +22,22 @@ export class CustomerService {
 
         return product
     }
-    async getProductByCode(productCode: string) {
-        console.log(`findby iD service ${productCode}`)
+    async findUserByPhoneNumber(userPhoneNumber: string) {
+        console.log(`findby iD service ${userPhoneNumber}`)
 
-        const product = await customerRepo.findBYCodeNumber(productCode)
-        return product
+        const user = await customerRepo.findUserByPhoneNumber(userPhoneNumber);
+        return user
     }
+     async findUserByID(id: number) {
+        console.log(`findby iD service ${id}`)
 
+        const user = await customerRepo.findUserByID(id);
+        return user
+    }
     async getCustomers() {
 
         const products = await customerRepo.getAllCustomers()
         return products
     }
 
-    async updateProduct(productCode: string, data: any) {
-        const dto: CreateProductDTO = {
-            name: data.name,
-            description: data.description,
-            productCodeNo: data.productCodeNo,
-            price: data.price,
-            sellingPrice: data.sellingPrice,
-            quantity: data.quantity,
-            imageURL: data.imageURL,
-            productType: data.productType,
-            propertise: data.propertise,
-            categoryId: data.categoryId,
-            isActive: data.isActive
-
-        };
-        const product = await customerRepo.updateProduct(productCode, dto)
-        return product
-    }
 }

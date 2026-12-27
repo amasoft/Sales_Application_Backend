@@ -10,8 +10,8 @@ export class SalesService {
 
     return this.salesRepo.createSale(saleData);
   }
-  async getSales(){
-    const sales=await this.salesRepo.getSales()
+  async getSales(userID:number){
+    const sales=await this.salesRepo.getSales(userID)
     return sales
   }
 

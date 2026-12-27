@@ -19,11 +19,15 @@ export class AuthService {
 
 
     async register(data: any) {
-        const dto: registerAdminDto = data
-
-        const password = await hashPassword(data.password);
-        logger.info('password' + password)
-        const user = this.authRepository.create({ ...data, password });
+        const dto: registerAdminDto = {
+            email: data.email,
+            surname: data.surname,
+            firstName: data.firstName,
+            password: await hashPassword(data.password),
+            mobileNumber: data.mobileNumber,
+            profile_picture: data.profile_picture,
+        };
+        const user = this.authRepository.create({ ...dto, role: "SALES_GIRL" });
 
 
         return user
@@ -35,14 +39,17 @@ export class AuthService {
             await this.authRepository.findUserByEmail(email);
         if (!user) {
             throw new Error(
-                "Invalid credentials"
+                // "Invalid credentials"
+                "Incorrect Username/password "
+
             );
 
         }
         const valid = await comparePassword(password, user.password);
         if (!valid) {
             throw new Error(
-                "Invalid credentials"
+                // "Invalid credentials"
+                "Incorrect Username/password "
             )
         }
         

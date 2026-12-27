@@ -1,4 +1,3 @@
-import { Role } from "@prisma/client"
 export interface registerAdminDto{
   email :string        
   surname :string
@@ -6,7 +5,6 @@ export interface registerAdminDto{
   password:string
   mobileNumber:string
   profile_picture?:string
-  role :  Role
 }
 // enum Role {
 //   MANAGER,

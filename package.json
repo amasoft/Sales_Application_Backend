@@ -5,6 +5,7 @@
   "license": "MIT",
   "dependencies": {
     "@prisma/client": "6",
+    "@sentry/node": "^10.69.0",
     "bcrypt": "^6.0.0",
     "chalk": "^5.6.2",
     "cloudinary": "^1.29.0",
@@ -17,17 +18,18 @@
     "multer": "^2.0.2",
     "multer-storage-cloudinary": "^4.0.0"
   },
+
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "ts-node-dev --respawn src/server.ts",
-    "runstart": "nodemon src/server.ts",
-    "prisma_studio": "npx prisma studio",
-    "build": "tsc",
-    "start": "npm run build && node dist/server.js",
-    "postinstall": "prisma generate",
-    "prisma": "prisma",
-    "worker": "yarn ts-node src/Queue/emailWorker.ts"
-  },
+  "test": "echo \"Error: no test specified\" && exit 1",
+  "dev": "ts-node-dev --respawn src/server.ts",
+  "runstart": "nodemon src/server.ts",
+  "prisma_studio": "npx prisma studio",
+  "build": "tsc",
+  "start": "node dist/server.js",
+  "postinstall": "prisma generate",
+  "prisma": "prisma",
+  "worker": "yarn ts-node src/Queue/emailWorker.ts"
+},
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",
     "@types/cookie-parser": "^1.4.10",

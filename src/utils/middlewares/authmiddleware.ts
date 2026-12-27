@@ -68,8 +68,37 @@ export const authenticate = (req: Request, res: Response, next: NextFunction) =>
     } catch (e) {
         res.status(401)
             .json({
-                message: "Unauthorized"
+                message: "Unauthorized"+ JSON.stringify(e)
             })
 
     }
+}
+
+export const authorize = (...roles:string[]) => {
+
+return (req: Request, res: Response, next: NextFunction)=>{
+
+
+const user = req.user;
+console.log('authorize'+JSON.stringify(user))
+
+if(!user){
+ return res.status(401).json({
+  message:"Unauthorized"
+ })
+}
+
+
+if(!roles.includes(user.role)){
+ return res.status(403).json({
+//  message:"Forbidden"
+ message:"Your are not authorize to perform this operation Contact Admin"
+ })
+}
+
+
+next();
+
+}
+
 }

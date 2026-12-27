@@ -13,7 +13,7 @@ export class AuthController {
     static async registerUser(req: Request, res: Response) {
 
         console.log('welcome to Admin Management Controller')
-        logger.info(JSON.stringify(req.body))
+        logger.info(`Registration requested for ${req.body.email}`)
         try {
 
 

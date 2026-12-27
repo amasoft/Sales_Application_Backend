@@ -2,8 +2,7 @@ import Router from "express";
 const productrouter = Router();
 import { ProductController } from "./product.controller";
 import multer from "multer";
-const storage = multer.diskStorage({}); // store file temporarily
-const upload = multer({ dest: "uploads/" }); // Temporary storage for uploaded filesconst productrouter = Router();
+const upload = multer({ dest: "uploads/" }); // Temporary storage for uploaded files
 
 
 import { checkProductExist, ProductExist, uploadImageMiddleware } from "../../utils/middlewares/producthelpers";
@@ -17,7 +16,10 @@ productrouter.post(
 productrouter.get("/:productCodeNo", ProductController.getProductBYID)///
 productrouter.get("/", ProductController.getAllProducts)  ,////
 // productrouter.put("/", upload.single("image"), checkProductExist, uploadImageMiddleware,
-productrouter.put("/",upload.single("image"), checkProductExist,
+productrouter.put("/",
+  upload.single("image"),
+  checkProductExist,
   uploadImageMiddleware,
-  ProductController.updateProduct)
+  ProductController.updateProduct
+)
 export default productrouter
